@@ -47,13 +47,3 @@ El flag `-v` muestra el detalle de cada test ejecutado. La suite cubre:
 - **`test_registro_personas.py`**: construcción con datos válidos y con DNI duplicado, acceso por DNI (existente e inexistente), formateo de registros, extremos de edad (con datos y con registro vacío), segmentación por edad (umbral por defecto y caso límite), promedio de edad (con datos y con registro vacío).
 
 > **Nota técnica**: como `tests/` no tiene `__init__.py` (siguiendo la recomendación de pytest para proyectos simples), el paquete `ciudadanos` se resuelve mediante la configuración `pythonpath = ["."]` en `pyproject.toml`, bajo `[tool.pytest.ini_options]`.
-
-## Decisiones de diseño
-
-- **Inmutabilidad de `Persona`**: implementada con `@dataclass(frozen=True)`. Cualquier intento de reasignar un atributo después de la creación lanza `FrozenInstanceError`.
-- **Separación de responsabilidades en la validación**: `Persona` valida únicamente reglas intrínsecas a sí misma (edad no negativa). La unicidad de DNI se valida en `RegistroPersonas`, porque es una regla que depende del conjunto de personas, no de una persona aislada.
-- **Excepciones propias con jerarquía común**: todas las excepciones del dominio heredan de `CiudadanosError`, permitiendo capturarlas todas juntas (`except CiudadanosError`) o cada una por separado según la necesidad de quien consuma la librería.
-- **Estrategia "fail loud"**: se decidió que tanto `obtener_edad` con un DNI inexistente como las métricas (`persona_mayor_edad`, `persona_menor_edad`, `promedio_edad`) sobre un registro vacío lancen excepciones propias, en vez de devolver valores por defecto (`None`, `0`). Esto evita que errores de uso pasen desapercibidos.
-- **Empates en extremos de edad**: `persona_mayor_edad` y `persona_menor_edad` devuelven una única `Persona` (la primera encontrada según el orden de inserción) en caso de empate. Ver "Mejoras futuras" para la alternativa considerada.
-- **Criterio de corte en `segmentar_por_edad`**: con el umbral por defecto (25), una persona con edad exactamente igual al umbral cae en el grupo de "mayores o iguales" (`edad < umbral` vs. `edad >= umbral`).
-- **Acceso eficiente por DNI**: `RegistroPersonas` usa un diccionario interno indexado por DNI (`dict[str, Persona]`), garantizando acceso en tiempo O(1) en vez de recorrer una lista.
