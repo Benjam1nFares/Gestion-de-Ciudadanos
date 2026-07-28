@@ -1,0 +1,2 @@
+from ciudadanos.persona import Persona
+from ciudadanos.registro_personas import RegistroPersonas
